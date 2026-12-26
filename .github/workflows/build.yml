@@ -1,0 +1,39 @@
+name: Build Wild Creatures
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Extract project
+        run: |
+          unzip -o wild-creatures-fabric-1.21.11.zip
+
+      - name: Build mod
+        working-directory: wild_creatures
+        run: gradle build
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wild-Creatures
+          path: wild_creatures/build/libs/*.jar
